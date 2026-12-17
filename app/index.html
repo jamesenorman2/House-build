@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applewood End build costs</title>
+<meta name="claude:search" content="An interactive cost explorer for a self-built detached house: total spend, cost per square metre and VAT refund, broken down by trade, build stage, labour versus materials and supplier, with a spend-over-time chart. Click any group to see its invoices, then move, split or exclude invoices to change the breakdown. Styled like a survey map in sea blue, contour brown and magenta. Also known as a build budget tracker or self-build cost report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--panel:light-dark(#ffffff,#13252f);--sea:light-dark(#bfe3ee,#173847);
+--ink:light-dark(#13242e,#e9f0ef);--mute:light-dark(#4f5f66,#9fb1b5);--line:light-dark(#dcdcce,#24404d);
+--brown:light-dark(#a8551b,#e08a4c);--mag:light-dark(#d6127e,#ff5aaa);--bar:light-dark(#a8551b,#d9834a);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(22px,3vw,30px);margin-bottom:6px}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+header{background:var(--sea);padding:28px 0 22px}
+header .lede{max-width:70ch;margin-top:10px;font-size:17px}
+.big{color:var(--mag)}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:18px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;color:var(--ink);font:600 14px Overpass,sans-serif;padding:0 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px;background:var(--line);border:2px solid var(--line);margin-top:20px}
+.stat{background:var(--panel);padding:14px 16px}
+.stat b{display:block;font-size:clamp(24px,3.2vw,34px);font-weight:800;line-height:1.1}
+.stat span{font-size:14px;color:var(--mute)}
+.stat.hero b{color:var(--mag)}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+.sub{color:var(--mute);margin-bottom:16px}
+.stack{display:flex;height:46px;border-radius:4px;overflow:hidden;gap:2px;margin:10px 0}
+.stack div{height:100%;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.legend button{background:none;border:0;color:var(--ink);font:inherit;padding:6px 0;cursor:pointer;display:flex;gap:6px;align-items:center;min-height:32px}
+.sw{width:12px;height:12px;border-radius:3px;flex:none}
+.rows{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7.5em;gap:12px;align-items:center;background:none;border:0;color:var(--ink);font:inherit;text-align:left;padding:5px 6px;border-radius:6px;cursor:pointer;min-height:40px}
+.row:hover,.row[aria-pressed=true]{background:var(--sea)}
+.row .lab{font-size:15px;line-height:1.25}
+.row .lab small{display:block;color:var(--mute);font-size:13px}
+.row .track{height:22px;position:relative}
+.row .fill{height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.row .val{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 6.5em}.row .track{grid-column:1/-1;grid-row:2;height:12px}}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+#time{width:100%;height:280px;display:block;touch-action:pan-y}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:14px;line-height:1.35;display:none;z-index:9;max-width:260px}
+.flags{display:grid;gap:10px}
+.flag{background:var(--panel);border:1.5px solid var(--line);border-left:5px solid var(--mag);border-radius:6px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:start}
+.flag p{font-size:14px;color:var(--mute)}
+.flag .amt{font-weight:800;font-variant-numeric:tabular-nums}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--mag);margin:2px 0 0}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+input[type=search],select{font:16px Overpass,sans-serif;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}
+input[type=search]{flex:1 1 220px}
+.btn{font:600 14px Overpass,sans-serif;color:var(--ink);background:var(--panel);border:1.5px solid var(--ink);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
+.btn.small{min-height:32px;padding:0 10px;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--mag);color:#fff;border-radius:999px;padding:0 6px 0 14px;font-weight:600;font-size:14px;min-height:36px}
+.chip button{background:none;border:0;color:#fff;font:800 18px sans-serif;cursor:pointer;width:30px;height:30px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:800;padding:8px;border-bottom:2px solid var(--ink);cursor:pointer;white-space:nowrap;position:sticky;top:0;background:var(--bg)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.off td{opacity:.45;text-decoration:line-through}
+tr.off td:first-child,tr.off td:last-child{text-decoration:none}
+td select{min-height:36px;font-size:14px;max-width:15em;padding:0 6px}
+.desc small{display:block;color:var(--mute)}
+.split{background:var(--sea);padding:10px;border-radius:6px;margin-top:6px;display:grid;gap:6px}
+.split div{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.split input[type=number]{width:5.5em;font:16px Overpass;min-height:36px;border:1.5px solid var(--line);border-radius:6px;padding:0 6px;background:var(--panel);color:var(--ink)}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 7px;margin:2px 4px 0 0;color:var(--mute)}
+.tag.m{border-color:var(--mag);color:var(--mag)}
+.more{text-align:center;margin-top:12px}
+footer{padding:26px 0 40px;color:var(--mute);font-size:14px}
+footer li{margin:4px 0}
+@media(max-width:600px){table{font-size:13px}.stk thead{display:none}.stk tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stk td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stk td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stk td.n{text-align:start}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .25s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1 id="title">What Applewood End cost</h1>
+  <p class="lede" id="lede">Loading the figures…</p>
+  <div class="controls">
+   <div class="seg" role="group" aria-label="Scope"><button id="sc-all" aria-pressed="true">All-in, with land</button><button id="sc-build" aria-pressed="false">Build only</button></div>
+   <div class="seg" role="group" aria-label="VAT"><button id="v-paid" aria-pressed="true">As paid</button><button id="v-net" aria-pressed="false">After VAT refund</button></div>
+  </div>
+  <div class="stats" id="stats"></div>
+ </div>
+</header>
+
+<main>
+<section><div class="wrap">
+ <h2>Where it went, stage by stage</h2>
+ <p class="sub">The share of the spend in each phase of the build. Click a stage to see its invoices.</p>
+ <div class="stack" id="stageBar"></div>
+ <div class="legend" id="stageLegend"></div>
+</div></section>
+
+<section><div class="wrap grid2">
+ <div>
+  <h2>Breakdown</h2>
+  <p class="sub">Click any bar to list its invoices below.</p>
+  <div class="controls" style="margin:0 0 14px">
+   <div class="seg" role="group" aria-label="Group by" id="groupSeg"></div>
+  </div>
+  <div class="rows" id="bars"></div>
+ </div>
+ <div>
+  <h2>Spend over time</h2>
+  <p class="sub" id="timeSub">Running total, by invoice date. Hover for the month.</p>
+  <svg id="time" role="img" aria-label="Cumulative spend by month"></svg>
+  <h3 style="margin:26px 0 10px;font-size:22px">Labour vs materials</h3>
+  <div class="stack" id="kindBar"></div>
+  <div class="legend" id="kindLegend"></div>
+ </div>
+</div></section>
+
+<section id="decide"><div class="wrap">
+ <h2>Needs a decision</h2>
+ <p class="sub">These invoices are uncertain. Tick the ones that belong in the total. Your choices are saved in this browser.</p>
+ <div class="flags" id="flags"></div>
+</div></section>
+
+<section id="invoices"><div class="wrap">
+ <h2>Every invoice</h2>
+ <p class="sub">Change a category to move an invoice, use <b>Split</b> to share one across several categories, and untick to leave one out. Every figure on the page updates.</p>
+ <div class="toolbar">
+  <input type="search" id="q" placeholder="Search supplier, item or invoice number" aria-label="Search invoices">
+  <span id="filterChip"></span>
+  <button class="btn" id="copy">Copy as CSV</button>
+  <button class="btn" id="undo" disabled>Undo</button>
+  <button class="btn" id="reset">Reset my changes</button>
+ </div>
+ <p class="sub" id="count"></p>
+ <div class="scroll"><table class="stk" id="tbl"><thead><tr>
+  <th data-k="inc" aria-label="Included">✓</th><th data-k="date">Date</th><th data-k="supplier">Supplier and item</th><th data-k="cat">Category</th><th data-k="kind">Type</th><th data-k="amt" class="n">Amount</th>
+ </tr></thead><tbody></tbody></table></div>
+ <div class="more"><button class="btn" id="more" hidden>Show more</button></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <p><b>Sources.</b> Built <span id="built"></span> from OneDrive “Y - Babcary House”:</p>
+ <ul id="sources"></ul>
+ <p>“After VAT refund” takes off the VAT on invoices in the VAT431NB claim (v9). Approximate dates (marked ≈) come from the tracker row order. Cost per m² uses the EPC floor area of <span id="area"></span> m².</p>
+</div></footer>
+<div class="tip" id="tip"></div>
+
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gbp=(v,dp=0)=>(v<0?'−':'')+'£'+Math.abs(v).toLocaleString('en-GB',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const k=v=>Math.abs(v)>=1e6?gbp(v/1e6,2).replace(/$/,'m'):Math.abs(v)>=1e4?gbp(v/1e3,0)+'k':gbp(v);
+const CAT=Object.fromEntries(D.meta.cats.map(c=>[c.id,c]));
+const STAGES=D.meta.stages;
+const SCOL=['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)','var(--s6)'];
+const KINDS=['Land','Fees & connections','Labour (incl. supplied materials)','Materials'];
+const KCOL=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
+const STORE='applewood-costs-v1';
+let ov={};try{ov=JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){}
+const hist=[];
+let S={scope:'all',vat:'paid',group:'cat',filter:null,q:'',sort:'date',dir:1,shown:60,open:null};
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(ov))}catch(e){}$('undo').disabled=!hist.length};
+const change=(id,patch)=>{hist.push([id,JSON.stringify(ov[id]??null)]);ov[id]={...(ov[id]||{}),...patch};save();render()};
+
+const items=D.items;
+const inc=it=>ov[it.id]?.inc??it.include;
+const catOf=it=>ov[it.id]?.cat??it.cat;
+const amt=it=>it.gross-(S.vat==='net'&&it.claim?it.vat:0);
+// allocations: [{cat,v}] after overrides and splits, respecting scope
+function parts(it,a){
+ const sp=ov[it.id]?.splits;
+ return sp&&sp.length?sp.map(s=>({cat:s.cat,v:a*s.pct/100})):[{cat:catOf(it),v:a}];
+}
+const isBuild=c=>!D.meta.buildExcludes.includes(c);
+function alloc(it){
+ if(!inc(it))return[];
+ const p=parts(it,amt(it));
+ return S.scope==='build'?p.filter(x=>isBuild(x.cat)):p;
+}
+// sum over included invoices of a per-part value; f(it) gives the invoice amount to share out
+const tally=(f,keep=()=>true)=>items.filter(inc).flatMap(it=>parts(it,f(it))).filter(x=>keep(x.cat)).reduce((a,x)=>a+x.v,0);
+function rows(){const out=[];for(const it of items)for(const p of alloc(it))out.push({it,cat:p.cat,v:p.v});return out}
+const keyOf=(r,g)=>g==='cat'?r.cat:g==='stage'?CAT[r.cat].stage:g==='kind'?r.it.kind:r.it.supplier.replace(/\s*\(.*\)|\s+(Ltd|Limited|Ltd\.)$/gi,'').replace(/^MKM.*/i,'MKM').replace(/^CRS.*/i,'CRS').replace(/^Rose Cottage.*/i,'Rose Cottage Renovations (Pete)').replace(/^Pete.*/i,'Rose Cottage Renovations (Pete)').replace(/^(Ash|Ash hill|Ash wood work|Ashley Hill.*)$/i,'Ashley Hill Carpentry').replace(/^(D Wood|Dan).*/i,'D Wood Plumbing').replace(/^(Donovan|Donvan).*/i,'Donovan Joinery').replace(/^(EcoHaus|Internorm).*/i,'EcoHaus / Internorm').replace(/^(Rowe|Ollie rowe).*/i,'Rowe Plastering').replace(/^Mogers.*|^M Drewitt/i,'Mogers Drewett').trim();
+const label=(g,key)=>g==='cat'?CAT[key].label:key;
+function sum(rs,g){const m=new Map();for(const r of rs)m.set(keyOf(r,g),(m.get(keyOf(r,g))||0)+r.v);return m}
+
+const GROUPS=[['cat','Trade'],['stage','Stage'],['kind','Labour / materials'],['sup','Supplier']];
+$('groupSeg').innerHTML=GROUPS.map(([g,l])=>`<button data-g="${g}" aria-pressed="${g===S.group}">${l}</button>`).join('');
+
+function render(){
+ const rs=rows();
+ const total=rs.reduce((a,r)=>a+r.v,0);
+ const all=items.filter(inc);
+ const land=tally(it=>it.gross,c=>c==='land');
+ const vatBack=all.filter(it=>it.claim).reduce((a,it)=>a+it.vat,0);
+ const buildPaid=tally(it=>it.gross,isBuild), buildVat=tally(it=>it.claim?it.vat:0,isBuild);
+ const allPaid=tally(it=>it.gross);
+ const net=S.vat==='net';
+ const buildNow=buildPaid-(net?buildVat:0);
+ $('lede').innerHTML=`The house has cost <b class="big">${gbp(allPaid-(net?vatBack:0))}</b> all-in${net?' after the VAT refund':''}: ${k(land)} for the plot and <b>${gbp(buildNow)}</b> to design, build and finish it, about <b>${gbp(buildNow/D.meta.floorArea)} per m²</b> over ${D.meta.floorArea} m².`;
+ const st=[
+  [S.scope==='all'?'All-in total':'Build total',gbp(total),'hero',S.scope==='all'?'land, fees and build':'excludes land and legal fees'],
+  ['Build cost per m²',gbp(buildNow/D.meta.floorArea),'',`${D.meta.floorArea} m², from the EPC`],
+  ['VAT refund claimed',gbp(vatBack),'','VAT431NB claim, v9'],
+  [net?'Paid before refund':'Net of refund',gbp(net?total+(S.scope==='all'?vatBack:buildVat):total-(S.scope==='all'?vatBack:buildVat)),'',net?'what left the bank':'once HMRC pays'],
+  ['Invoices',String(items.filter(inc).length),'',`${items.length-items.filter(inc).length} left out`],
+ ];
+ $('stats').innerHTML=st.map(([a,b,c,d])=>`<div class="stat ${c}"><span>${a}</span><b>${b}</b><span>${d}</span></div>`).join('');
+
+ // stage bar
+ const sm=sum(rs,'stage');
+ const stg=STAGES.map((s,i)=>({s,v:sm.get(s)||0,c:SCOL[i]})).filter(x=>x.v>0);
+ $('stageBar').innerHTML=stg.map(x=>`<div style="flex:${x.v};background:${x.c}" data-f="stage|${esc(x.s)}" data-tip="${esc(x.s)}: ${gbp(x.v)} (${(x.v/total*100).toFixed(0)}%)"></div>`).join('');
+ $('stageLegend').innerHTML=stg.map(x=>`<button data-f="stage|${esc(x.s)}"><span class="sw" style="background:${x.c}"></span>${esc(x.s)} <b>${k(x.v)}</b></button>`).join('');
+ // kind bar
+ const km=sum(rs,'kind');
+ const kd=KINDS.map((s,i)=>({s,v:km.get(s)||0,c:KCOL[i]})).filter(x=>x.v>0);
+ $('kindBar').innerHTML=kd.map(x=>`<div style="flex:${x.v};background:${x.c}" data-f="kind|${esc(x.s)}" data-tip="${esc(x.s)}: ${gbp(x.v)} (${(x.v/total*100).toFixed(0)}%)"></div>`).join('');
+ $('kindLegend').innerHTML=kd.map(x=>`<button data-f="kind|${esc(x.s)}"><span class="sw" style="background:${x.c}"></span>${esc(x.s)} <b>${k(x.v)}</b> · ${(x.v/total*100).toFixed(0)}%</button>`).join('');
+
+ // bars
+ const g=S.group, gm=sum(rs,g);
+ let list=[...gm].map(([key,v])=>({key,v})).sort((a,b)=>b.v-a.v);
+ if(g==='sup'&&list.length>25){const rest=list.slice(25);list=list.slice(0,25);list.push({key:'__other',v:rest.reduce((a,x)=>a+x.v,0),n:rest.length})}
+ const max=Math.max(...list.map(x=>x.v),1);
+ $('bars').innerHTML=list.map(x=>{const lab=x.key==='__other'?`${x.n} other suppliers`:label(g,x.key);const sub=g==='cat'?CAT[x.key].stage:'';const f=x.key==='__other'?'':`${g}|${x.key}`;
+  return `<button class="row" data-f="${esc(f)}" aria-pressed="${S.filter===f}"><span class="lab">${esc(lab)}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="track"><span class="fill" style="display:block;width:${Math.max(0,x.v/max*100)}%"></span></span><span class="val">${gbp(x.v)}</span></button>`}).join('');
+ document.querySelectorAll('#groupSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));
+ $('sc-all').setAttribute('aria-pressed',S.scope==='all');$('sc-build').setAttribute('aria-pressed',S.scope==='build');
+ $('v-paid').setAttribute('aria-pressed',!net);$('v-net').setAttribute('aria-pressed',net);
+
+ drawTime(rs);
+ renderFlags();
+ renderTable(rs);
+}
+
+// ---- time chart
+let TP=[];
+function drawTime(rs){
+ const svg=$('time'),W=svg.clientWidth||600,H=280,m={l:56,r:14,t:14,b:28};
+ const dated=rs.filter(r=>r.it.date);
+ const pre=rs.filter(r=>!r.it.date).reduce((a,r)=>a+r.v,0);
+ const mm=new Map();for(const r of dated){const key=r.it.date.slice(0,7);mm.set(key,(mm.get(key)||0)+r.v)}
+ const keys=[...mm.keys()].sort();
+ if(!keys.length){svg.innerHTML='';return}
+ // fill month gaps
+ const months=[];let [y,mo]=keys[0].split('-').map(Number);const [ey,em]=keys.at(-1).split('-').map(Number);
+ while(y<ey||(y===ey&&mo<=em)){months.push(`${y}-${String(mo).padStart(2,'0')}`);mo++;if(mo>12){mo=1;y++}}
+ let run=pre;TP=months.map(key=>{const v=mm.get(key)||0;run+=v;return{key,v,run}});
+ const max=run,x=i=>m.l+(W-m.l-m.r)*(months.length<2?0:i/(months.length-1)),yv=v=>m.t+(H-m.t-m.b)*(1-v/max);
+ const ticks=[0,.25,.5,.75,1].map(f=>max*f);
+ const path=TP.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${yv(p.run).toFixed(1)}`).join('');
+ const area=path+`L${x(TP.length-1)},${yv(0)}L${x(0)},${yv(0)}Z`;
+ const mon=s=>new Date(s+'-01T12:00').toLocaleDateString('en-GB',{month:'short',year:'2-digit'});
+ const xt=TP.map((p,i)=>[p,i]).filter(([p,i])=>p.key.endsWith('-01')||p.key.endsWith('-07')||i===0);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=`${ticks.map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${yv(t)}" y2="${yv(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${yv(t)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${k(t)}</text>`).join('')}
+ ${xt.map(([p,i])=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${mon(p.key)}</text>`).join('')}
+ <path d="${area}" fill="var(--brown)" opacity=".15"/><path d="${path}" fill="none" stroke="var(--brown)" stroke-width="2"/>
+ ${pre?`<text x="${m.l+6}" y="${yv(pre)-8}" font-size="12" fill="var(--mute)">${k(pre)} before the first dated invoice (land, fees)</text>`:''}
+ <line id="xh" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-dasharray="3 3" visibility="hidden"/><circle id="xd" r="5" fill="var(--mag)" stroke="var(--panel)" stroke-width="2" visibility="hidden"/>`;
+ svg._g={x,yv,m,W};
+}
+const tip=$('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.display='block';const r=tip.getBoundingClientRect();tip.style.left=Math.min(innerWidth-r.width-8,e.clientX+14)+'px';tip.style.top=Math.max(8,e.clientY-r.height-12)+'px'}
+const hideTip=()=>tip.style.display='none';
+$('time').addEventListener('pointermove',e=>{const svg=$('time'),g=svg._g;if(!g||!TP.length)return;const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)*(g.W/b.width);
+ const i=Math.max(0,Math.min(TP.length-1,Math.round((px-g.m.l)/((g.W-g.m.l-g.m.r)/Math.max(1,TP.length-1)))));const p=TP[i];
+ const xh=svg.querySelector('#xh'),xd=svg.querySelector('#xd');xh.setAttribute('x1',g.x(i));xh.setAttribute('x2',g.x(i));xh.setAttribute('visibility','visible');xd.setAttribute('cx',g.x(i));xd.setAttribute('cy',g.yv(p.run));xd.setAttribute('visibility','visible');
+ showTip(e,`<b>${new Date(p.key+'-01T12:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><br>Spent this month ${gbp(p.v)}<br>Running total ${gbp(p.run)}`)});
+$('time').addEventListener('pointerleave',()=>{hideTip();$('time').querySelectorAll('#xh,#xd').forEach(n=>n.setAttribute('visibility','hidden'))});
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-tip]');if(t)showTip(e,esc(t.dataset.tip))});
+document.addEventListener('pointerout',e=>{if(e.target.closest('[data-tip]'))hideTip()});
+
+// ---- flags
+function renderFlags(){
+ const fl=items.filter(it=>it.note);
+ $('flags').innerHTML=fl.map(it=>`<label class="flag"><input type="checkbox" data-inc="${it.id}" ${inc(it)?'checked':''}><span><b>${esc(it.supplier)}</b> · ${esc(it.desc)}<p>${esc(it.note)}</p></span><span class="amt">${gbp(it.gross,2)}</span></label>`).join('');
+}
+
+// ---- table
+function renderTable(rs){
+ const q=S.q.trim().toLowerCase();
+ let L=items.filter(it=>{
+  if(q&&!`${it.supplier} ${it.desc} ${it.ref} ${it.date||''}`.toLowerCase().includes(q))return false;
+  if(S.filter){const [g,key]=S.filter.split('|');const parts=(ov[it.id]?.splits?.length?ov[it.id].splits.map(s=>s.cat):[catOf(it)]);
+   if(g==='cat')return parts.includes(key);
+   if(g==='stage')return parts.some(c=>CAT[c].stage===key);
+   if(g==='kind')return it.kind===key;
+   if(g==='sup')return keyOf({it,cat:catOf(it)},'sup')===key;}
+  return true});
+ const val={inc:it=>inc(it)?0:1,date:it=>it.date||'',supplier:it=>it.supplier.toLowerCase(),cat:it=>CAT[catOf(it)].label,kind:it=>it.kind,amt:it=>amt(it)};
+ const f=val[S.sort];L.sort((a,b)=>{const x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*S.dir});
+ const tot=L.filter(inc).reduce((a,it)=>a+amt(it),0);
+ $('count').textContent=`${L.length} invoices${S.filter||q?' match':''}, ${gbp(tot,2)} included.`;
+ const [fg,fk]=(S.filter||'|').split('|');
+ $('filterChip').innerHTML=S.filter?`<span class="chip">${esc(label(fg==='sup'?'sup':fg,fk))}<button id="clr" aria-label="Clear filter">×</button></span>`:'';
+ const opts=D.meta.cats.map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join('');
+ const shown=L.slice(0,S.shown);
+ document.querySelector('#tbl tbody').innerHTML=shown.map(it=>{
+  const sp=ov[it.id]?.splits, moved=ov[it.id]?.cat&&ov[it.id].cat!==it.cat;
+  const d=it.date?new Date(it.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}):'—';
+  return `<tr class="${inc(it)?'':'off'}"><td><input type="checkbox" data-inc="${it.id}" ${inc(it)?'checked':''} aria-label="Include ${esc(it.supplier)}"></td>
+  <td>${it.approx?'≈ ':''}${d}</td>
+  <td class="desc"><b>${esc(it.supplier)}</b><small>${esc(it.desc)}${it.ref?` · ${esc(it.ref)}`:''}</small>${it.claim?'<span class="tag">VAT claim</span>':''}${moved?'<span class="tag m">moved</span>':''}${sp?'<span class="tag m">split</span>':''}${it.note?'<span class="tag m">check</span>':''}
+   ${S.open===it.id?splitEditor(it):''}</td>
+  <td>${sp?`<span>${sp.map(s=>`${esc(CAT[s.cat].label)} ${s.pct}%`).join('<br>')}</span>`:`<select data-cat="${it.id}" aria-label="Category">${opts.replace(`value="${catOf(it)}"`,`value="${catOf(it)}" selected`)}</select>`}<br><button class="btn small" data-split="${it.id}">${S.open===it.id?'Close':'Split'}</button></td>
+  <td>${esc(it.kind.replace(' (incl. supplied materials)',''))}</td>
+  <td class="n">${gbp(amt(it),2)}${it.vat&&S.vat==='paid'?`<small style="display:block;color:var(--mute)">VAT ${gbp(it.vat,2)}</small>`:''}</td></tr>`}).join('');
+ $('more').hidden=L.length<=S.shown;$('more').textContent=`Show ${Math.min(100,L.length-S.shown)} more`;
+}
+function splitEditor(it){
+ const sp=drafts[it.id]||ov[it.id]?.splits||[{cat:catOf(it),pct:100}];
+ const opts=c=>D.meta.cats.map(x=>`<option value="${x.id}" ${x.id===c?'selected':''}>${esc(x.label)}</option>`).join('');
+ const t=sp.reduce((a,s)=>a+ +s.pct,0);
+ return `<div class="split" data-sp="${it.id}">${sp.map((s,i)=>`<div><select data-si="${i}" aria-label="Split category">${opts(s.cat)}</select><input type="number" min="0" max="100" step="1" value="${s.pct}" data-sp-pct="${i}" aria-label="Percent"> % · ${gbp(amt(it)*s.pct/100,2)} ${sp.length>1?`<button class="btn small" data-sp-del="${i}">Remove</button>`:''}</div>`).join('')}
+ <div><button class="btn small" data-sp-add>Add a part</button><button class="btn small" data-sp-save ${Math.round(t)===100?'':'disabled'}>Save split</button>${ov[it.id]?.splits?'<button class="btn small" data-sp-clear>Undo split</button>':''}<span style="font-size:13px">${t}% of 100%</span></div></div>`;
+}
+const drafts={};
+function readDraft(box){return[...box.querySelectorAll('[data-si]')].map((s,i)=>({cat:s.value,pct:+box.querySelector(`[data-sp-pct="${i}"]`).value||0}))}
+
+// ---- events
+document.addEventListener('click',e=>{
+ const t=e.target;
+ const f=t.closest('[data-f]');if(f&&f.dataset.f){S.filter=S.filter===f.dataset.f?null:f.dataset.f;S.shown=60;render();if(S.filter)$('invoices').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+ if(t.closest('#clr')){S.filter=null;render();return}
+ const gb=t.closest('#groupSeg button');if(gb){S.group=gb.dataset.g;render();return}
+ if(t.id==='sc-all'||t.id==='sc-build'){S.scope=t.id==='sc-all'?'all':'build';render();return}
+ if(t.id==='v-paid'||t.id==='v-net'){S.vat=t.id==='v-net'?'net':'paid';render();return}
+ const th=t.closest('th[data-k]');if(th){const key=th.dataset.k;S.dir=S.sort===key?-S.dir:(key==='amt'?-1:1);S.sort=key;render();return}
+ if(t.id==='more'){S.shown+=100;render();return}
+ const sb=t.closest('[data-split]');if(sb){const id=sb.dataset.split;delete drafts[id];S.open=S.open===id?null:id;render();return}
+ const box=t.closest('[data-sp]');
+ if(box){const id=box.dataset.sp;let sp=readDraft(box);
+  if(t.matches('[data-sp-add]')){const left=Math.max(0,100-sp.reduce((a,s)=>a+s.pct,0));sp.push({cat:'sundries',pct:left});drafts[id]=sp;render();return}
+  if(t.matches('[data-sp-del]')){sp.splice(+t.dataset.spDel,1);drafts[id]=sp;render();return}
+  if(t.matches('[data-sp-save]')){S.open=null;delete drafts[id];change(id,{splits:sp.length>1?sp:null,cat:sp[0].cat});return}
+  if(t.matches('[data-sp-clear]')){S.open=null;delete drafts[id];change(id,{splits:null});return}}
+ if(t.id==='undo'){const h=hist.pop();if(h){const v=JSON.parse(h[1]);if(v===null)delete ov[h[0]];else ov[h[0]]=v;save();render()}return}
+ if(t.id==='reset'){if(t.dataset.sure){ov={};hist.length=0;save();t.textContent='Reset my changes';delete t.dataset.sure;render()}else{t.dataset.sure=1;t.textContent='Click again to reset'}return}
+ if(t.id==='copy'){const cols=['Date','Supplier','Description','Invoice','Category','Stage','Type','Net','VAT','Gross','In VAT claim','Included'];
+  const lines=[cols.join(',')];for(const it of items){const c=catOf(it);lines.push([it.date||'',it.supplier,it.desc,it.ref,CAT[c].label,CAT[c].stage,it.kind,it.net,it.vat,it.gross,it.claim?'Y':'N',inc(it)?'Y':'N'].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','))}
+  navigator.clipboard.writeText(lines.join('\n')).then(()=>{t.textContent='Copied';setTimeout(()=>t.textContent='Copy as CSV',1600)},()=>{t.textContent='Copy blocked';setTimeout(()=>t.textContent='Copy as CSV',1600)});return}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.inc){change(t.dataset.inc,{inc:t.checked});return}
+ if(t.dataset.cat){change(t.dataset.cat,{cat:t.value});return}
+ const box=t.closest('[data-sp]');if(box){drafts[box.dataset.sp]=readDraft(box);render()}
+});
+let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;S.shown=60;render()},120)});
+addEventListener('claude:export',e=>e.detail.setRows('#tbl',items.map(it=>({Date:it.date||'',Supplier:it.supplier,Item:it.desc,Invoice:it.ref,Category:CAT[catOf(it)].label,Type:it.kind,Amount:gbp(amt(it),2),Included:inc(it)?'Yes':'No'}))));
+
+$('built').textContent=new Date(D.meta.built+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+$('sources').innerHTML=D.meta.sources.map(s=>`<li>${esc(s)}</li>`).join('');
+$('area').textContent=D.meta.floorArea;
+const ro=new ResizeObserver(()=>drawTime(rows()));ro.observe($('time'));
+save();render();
+}
+</script>
+</body>
+</html>
