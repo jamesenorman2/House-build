@@ -27,3 +27,17 @@ python build_page.py
   `X - NON VAT` folder (`EXTRA`) and assigns categories with keyword `RULES`.
   Add new invoices to `EXTRA`; fix a recurring miscategorisation in `RULES`.
 - `app/index.html`: the page template; `build_page.py` bakes the data in.
+
+## Vercel (private, Google sign-in)
+
+`vercel/` is a small Vercel project. The page is public but has no figures in
+it; it asks you to sign in with Google, and `/api/data` only returns the
+figures if the Google account is in `ALLOWED_EMAILS`.
+
+- Vercel project root directory: `vercel` (build runs `node build.mjs`).
+- Environment variables: `GOOGLE_CLIENT_ID`, `ALLOWED_EMAILS`, and `APP_DATA`
+  (sensitive). Make `APP_DATA` with `python3 build_vercel.py` and paste
+  `vercel/app_data.b64` into it. It is never committed.
+- `/api/health` says whether `APP_DATA` decodes (item count and checksum only).
+- The site's URL must be an authorised JavaScript origin on the Google OAuth
+  client.

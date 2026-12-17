@@ -1,0 +1,6 @@
+{
+  "name": "applewood-costs",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}

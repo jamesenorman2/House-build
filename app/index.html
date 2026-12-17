@@ -84,6 +84,55 @@ footer{padding:26px 0 40px;color:var(--mute);font-size:14px}
 footer li{margin:4px 0}
 @media(max-width:600px){table{font-size:13px}.stk thead{display:none}.stk tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stk td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stk td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stk td.n{text-align:start}}
 @media(prefers-reduced-motion:no-preference){.fill{transition:width .25s}}
+
+.hgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+#house{width:100%;height:auto;display:block;background:linear-gradient(var(--panel),var(--panel)) 0 0/100% 77% no-repeat,color-mix(in oklab,var(--brown) 18%,var(--bg));border-radius:8px;border:1.5px solid var(--line)}
+#house [data-c]{fill:var(--fill);stroke:var(--ink);stroke-width:1.2;cursor:pointer;transition:fill .3s}
+#house [data-c] *{fill:inherit;stroke:inherit}
+#house [data-c].empty{fill:none;stroke:var(--mute);stroke-dasharray:4 3;opacity:.7}
+#house [data-c].flash{stroke:var(--mag);stroke-width:3}
+#house [data-c]:hover{stroke:var(--mag);stroke-width:3}
+#house .ln{fill:none;stroke:var(--fill)}#house .empty .ln{stroke:var(--mute)}
+#house .hl{font:600 13px Overpass,sans-serif;fill:var(--ink);pointer-events:none}
+.hread b.when{display:block;font-size:clamp(22px,3vw,30px);font-weight:800}
+.hread .tot{font-size:clamp(30px,4vw,44px);font-weight:800;color:var(--mag);font-variant-numeric:tabular-nums;line-height:1.1}
+.hread p{margin:10px 0 14px;color:var(--mute)}
+.hread p b{color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--mag);min-height:44px}
+.ramp{display:inline-block;width:120px;height:12px;border-radius:3px;background:linear-gradient(90deg,color-mix(in oklab,var(--brown) 14%,var(--panel)),var(--brown))}
+.scale{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;margin-top:10px}
+.mute{color:var(--mute)}
+.waffle{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:420px;aspect-ratio:1}
+.waffle button{border:0;border-radius:3px;padding:0;cursor:pointer;min-height:0}
+.waffle button:hover{outline:2px solid var(--ink);outline-offset:1px}
+.wsplit{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:700px){.wsplit{grid-template-columns:minmax(0,1fr)}}
+.wlist{list-style:none;margin:0;padding:0;columns:2 14em;font-size:14px}
+.wlist li{display:flex;gap:8px;align-items:center;padding:3px 0;break-inside:avoid}
+.wlist b{min-width:2em;text-align:right;font-variant-numeric:tabular-nums}
+#split svg{width:100%;display:block}
+#split g[data-f]{cursor:pointer}
+#split g[data-f]:hover rect{stroke:var(--ink);stroke-width:2}
+.rib:hover{opacity:.6}
+.tl{font:800 14px Overpass,sans-serif;fill:#fff;pointer-events:none}
+.tl.halo{fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.tv{font:600 13px Overpass,sans-serif;fill:#fff;pointer-events:none}
+.tl.dk,.tv.dk{fill:#13242e}
+.sl{font:600 12px Overpass,sans-serif;fill:var(--ink)}
+.sl.mute{fill:var(--mute)}
+.tv2{fill:var(--mute);font-weight:400}
+#heat svg{display:block}
+#heat g[data-f]{cursor:pointer}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.fact{background:var(--panel);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px}
+.fact span{font-size:14px;color:var(--mute)}
+.fact b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:800;line-height:1.15;margin:2px 0}
+.fact small{font-size:13px;color:var(--mute);display:block;overflow-wrap:anywhere}
+#gate{position:fixed;inset:0;background:var(--sea);display:grid;place-items:center;z-index:20;padding:20px}
+#gate[hidden]{display:none}
+#gate>div{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:28px;max-width:420px;display:grid;gap:14px}
+#gate p{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -107,6 +156,36 @@ footer li{margin:4px 0}
  <div class="legend" id="stageLegend"></div>
 </div></section>
 
+
+<section><div class="wrap">
+ <h2>Watch the house go up</h2>
+ <p class="sub">Each part of the house is shaded by what has been spent on it. Press Play, or drag through the months. Click a part to see its invoices.</p>
+ <div class="hgrid">
+  <svg id="house" viewBox="0 0 800 520" role="img" aria-label="Drawing of the house, each part shaded by spend"></svg>
+  <div class="hread">
+   <b class="when" id="hWhen"></b>
+   <div class="tot" id="hTot"></div><span class="mute">spent by then</span>
+   <p id="hMonth"></p>
+   <button class="btn" id="hPlay">▶ Play the build</button>
+   <input type="range" id="hSlide" min="0" value="0" aria-label="Month of the build">
+   <div class="scale" id="hLegend"></div>
+  </div>
+ </div>
+</div></section>
+
+<section><div class="wrap">
+ <h2>Three ways to see the split</h2>
+ <div class="controls" style="margin:6px 0 12px"><div class="seg" role="group" aria-label="View" id="viewSeg"></div></div>
+ <p class="sub" id="splitSub"></p>
+ <div id="split"></div>
+ <div class="legend" id="splitLegend" style="margin-top:12px"></div>
+</div></section>
+
+<section><div class="wrap">
+ <h2>Fun facts</h2>
+ <p class="sub">Worked out from the invoices you have included.</p>
+ <div class="facts" id="facts"></div>
+</div></section>
 <section><div class="wrap grid2">
  <div>
   <h2>Breakdown</h2>
@@ -126,6 +205,13 @@ footer li{margin:4px 0}
  </div>
 </div></section>
 
+
+<section><div class="wrap">
+ <h2>When each trade was paid</h2>
+ <p class="sub">One row per trade, one column per month. Darker squares mean more was paid. Undated items (mostly fees before the build) are left out.</p>
+ <div class="scroll" id="heat"></div>
+ <div class="scale" id="heatLegend"></div>
+</div></section>
 <section id="decide"><div class="wrap">
  <h2>Needs a decision</h2>
  <p class="sub">These invoices are uncertain. Tick the ones that belong in the total. Your choices are saved in this browser.</p>
@@ -154,13 +240,19 @@ footer li{margin:4px 0}
  <p><b>Sources.</b> Built <span id="built"></span> from OneDrive “Y - Babcary House”:</p>
  <ul id="sources"></ul>
  <p>“After VAT refund” takes off the VAT on invoices in the VAT431NB claim (v9). Approximate dates (marked ≈) come from the tracker row order. Cost per m² uses the EPC floor area of <span id="area"></span> m².</p>
+ <p><button class="btn small" id="signout" hidden>Sign out</button></p>
 </div></footer>
+<div id="gate" hidden><div>
+ <h2>Applewood End costs</h2>
+ <p>These figures are private. Sign in with the allowed Google account to see them.</p>
+ <button class="btn" id="signin" disabled>Sign in with Google</button>
+ <p id="gateMsg" role="status"></p>
+</div></div>
 <div class="tip" id="tip"></div>
 
 <script id="data" type="application/json">/*DATA*/</script>
 <script>
-{
-const D=JSON.parse(document.getElementById('data').textContent);
+function app(D){
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gbp=(v,dp=0)=>(v<0?'−':'')+'£'+Math.abs(v).toLocaleString('en-GB',{minimumFractionDigits:dp,maximumFractionDigits:dp});
@@ -245,6 +337,7 @@ function render(){
  $('v-paid').setAttribute('aria-pressed',!net);$('v-net').setAttribute('aria-pressed',net);
 
  drawTime(rs);
+ drawHouse(rs);drawSplit(rs);drawHeat(rs);drawFacts(rs);
  renderFlags();
  renderTable(rs);
 }
@@ -286,6 +379,177 @@ $('time').addEventListener('pointermove',e=>{const svg=$('time'),g=svg._g;if(!g|
 $('time').addEventListener('pointerleave',()=>{hideTip();$('time').querySelectorAll('#xh,#xd').forEach(n=>n.setAttribute('visibility','hidden'))});
 document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-tip]');if(t)showTip(e,esc(t.dataset.tip))});
 document.addEventListener('pointerout',e=>{if(e.target.closest('[data-tip]'))hideTip()});
+
+// ---- shared helpers for the extra views
+const shade=(v,max)=>v<=0?'none':`color-mix(in oklab, var(--brown) ${Math.round(14+86*Math.sqrt(Math.min(1,v/max)))}%, var(--panel))`;
+const monthName=(key,o={month:'long',year:'numeric'})=>new Date(key+'-01T12:00').toLocaleDateString('en-GB',o);
+const stageCol=s=>SCOL[STAGES.indexOf(s)]||'var(--mute)';
+function monthList(rs){
+ const keys=[...new Set(rs.filter(r=>r.it.date).map(r=>r.it.date.slice(0,7)))].sort();
+ if(!keys.length)return[];
+ const out=[];let [y,m]=keys[0].split('-').map(Number);const [ey,em]=keys.at(-1).split('-').map(Number);
+ while(y<ey||(y===ey&&m<=em)){out.push(`${y}-${String(m).padStart(2,'0')}`);m++;if(m>12){m=1;y++}}
+ return out;
+}
+
+// ---- the house drawing: each part shaded by what has been spent on it so far
+const HOUSE=`
+<rect data-c="land" x="0" y="398" width="800" height="22" rx="2"/>
+<g data-c="ground"><rect x="150" y="420" width="460" height="34"/><rect x="150" y="454" width="40" height="22"/><rect x="570" y="454" width="40" height="22"/></g>
+<path data-c="utilities" d="M610 440 H800 v12 H610 Z"/>
+<g data-c="plaster"><rect x="196" y="302" width="368" height="96"/><path d="M196 292 V205 H564 V292 Z"/></g>
+<g data-c="masonry"><rect x="170" y="200" width="18" height="198"/><rect x="572" y="200" width="18" height="198"/></g>
+<g data-c="insulation"><rect x="188" y="200" width="8" height="198"/><rect x="564" y="200" width="8" height="198"/><path d="M196 196 L380 98 L564 196 Z" opacity=".55"/></g>
+<g data-c="structure"><rect x="188" y="292" width="384" height="10"/><rect x="180" y="190" width="400" height="10"/></g>
+<path data-c="roof" d="M140 205 L380 62 L620 205 L594 205 L380 88 L166 205 Z"/>
+<g data-c="windows"><rect x="206" y="326" width="80" height="32" rx="2"/><rect x="450" y="216" width="92" height="56" rx="2"/><rect x="356" y="128" width="48" height="40" rx="2"/></g>
+<g data-c="joinery"><path d="M296 398 h22 v-16 h22 v-16 h22 v-16 h22 v-16 h22 v-16 h22 v-16 h-10 v6 h-12 v16 h-22 v16 h-22 v16 h-22 v16 h-22 v16 h-22 v16 h-22 Z"/><rect x="520" y="318" width="38" height="80" rx="2"/></g>
+<g data-c="kitchen"><rect x="440" y="352" width="74" height="40" rx="2"/><rect x="436" y="344" width="82" height="8"/><rect x="446" y="310" width="64" height="20" rx="2"/></g>
+<g data-c="tiling"><rect x="196" y="392" width="368" height="6"/><rect x="210" y="236" width="120" height="22"/></g>
+<g data-c="bathrooms"><path d="M206 262 h128 v8 c0 16 -10 22 -24 22 h-80 c-14 0 -24 -6 -24 -22 Z"/><rect x="350" y="248" width="26" height="44" rx="3"/></g>
+<g data-c="heating"><rect x="214" y="366" width="64" height="22" rx="3"/><rect x="430" y="276" width="76" height="14" rx="3"/><rect x="622" y="356" width="48" height="42" rx="4"/></g>
+<g data-c="electrical"><path class="ln" d="M246 302 v14 M300 205 v18" stroke-width="2"/><circle cx="246" cy="319" r="5"/><circle cx="300" cy="229" r="7"/><rect x="636" y="330" width="22" height="18" rx="2"/></g>
+<g data-c="decor"><rect x="390" y="216" width="40" height="30" rx="2"/></g>
+<g data-c="external"><path d="M620 398 H800 v6 H620 Z"/><circle cx="70" cy="316" r="44"/><rect x="64" y="350" width="12" height="48"/><path class="ln" d="M700 398 v-40 M730 398 v-40 M760 398 v-40 M690 368 h80" stroke-width="5"/></g>
+<g data-c="site"><path d="M118 398 V176 M146 398 V176 M118 330 h28 M118 262 h28 M118 194 h28 M118 330 l28 -68 M118 262 l28 -68" stroke-width="5" class="ln"/></g>
+<g data-c="design"><rect x="20" y="440" width="96" height="62" rx="4"/></g>
+<g data-c="legal"><rect x="640" y="460" width="64" height="48" rx="4"/></g>
+<g data-c="sundries"><rect x="720" y="474" width="64" height="34" rx="4"/><rect x="740" y="464" width="24" height="10" rx="3"/></g>
+<text x="68" y="476" text-anchor="middle" class="hl">Plans</text><text x="672" y="489" text-anchor="middle" class="hl">Legal</text><text x="752" y="495" text-anchor="middle" class="hl">Bits</text>`;
+let PLAY={i:null,timer:null};
+function drawHouse(rs){
+ const svg=$('house');
+ if(!svg.dataset.ready){svg.innerHTML=HOUSE;svg.dataset.ready=1}
+ const months=monthList(rs),n=months.length;
+ const sl=$('hSlide');sl.max=n;if(PLAY.i===null||PLAY.i>n)sl.value=n;else sl.value=PLAY.i;
+ const upto=+sl.value>=n?null:months[+sl.value];
+ const fin=sum(rs,'cat'),now=new Map(),month=new Map();
+ for(const r of rs){const key=r.it.date?r.it.date.slice(0,7):'';
+  if(upto===null||key<=upto)now.set(r.cat,(now.get(r.cat)||0)+r.v);
+  if(upto!==null&&key===upto)month.set(r.cat,(month.get(r.cat)||0)+r.v)}
+ const max=Math.max(...[...fin].filter(([c])=>c!=='land').map(([,v])=>v),1);
+ svg.querySelectorAll('[data-c]').forEach(g=>{const c=g.dataset.c,v=now.get(c)||0,f=fin.get(c)||0;
+  g.classList.toggle('empty',v<=0);g.style.setProperty('--fill',c==='land'?(v>0?'var(--s3)':'none'):shade(v,max));
+  g.classList.toggle('flash',(month.get(c)||0)>0);
+  g.dataset.tip=`${CAT[c].label}: ${gbp(v)}${upto&&f>v?` so far, of ${gbp(f)}`:''}${c==='land'?' (land is drawn green, off the scale)':''}`;
+  g.setAttribute('data-f',`cat|${c}`)});
+ const tot=[...now.values()].reduce((a,b)=>a+b,0);
+ $('hWhen').textContent=upto?monthName(upto):'The finished house';
+ $('hTot').textContent=gbp(tot);
+ const top=[...month].sort((a,b)=>b[1]-a[1]).slice(0,4);
+ $('hMonth').innerHTML=upto?(top.length?`Paid that month: ${top.map(([c,v])=>`<b>${esc(CAT[c].label)}</b> ${k(v)}`).join(', ')}`:'Nothing paid that month.'):'Drag the slider or press Play to watch it go up, month by month.';
+ $('hLegend').innerHTML=`<span>£0</span><span class="ramp"></span><span>${k(max)}</span><span class="mute">darker = more spent · dashed = nothing yet</span>`;
+}
+function stopPlay(){clearInterval(PLAY.timer);PLAY.timer=null;$('hPlay').textContent='▶ Play the build'}
+$('hPlay').addEventListener('click',()=>{
+ if(PLAY.timer){stopPlay();return}
+ const n=+$('hSlide').max;if(PLAY.i===null||PLAY.i>=n)PLAY.i=0;
+ $('hPlay').textContent='❚❚ Pause';drawHouse(rows());
+ PLAY.timer=setInterval(()=>{PLAY.i++;if(PLAY.i>=n){PLAY.i=null;stopPlay()}drawHouse(rows())},matchMedia('(prefers-reduced-motion: reduce)').matches?900:420);
+});
+$('hSlide').addEventListener('input',e=>{stopPlay();const n=+e.target.max;PLAY.i=+e.target.value>=n?null:+e.target.value;drawHouse(rows())});
+
+// ---- "split" views: waffle, treemap, money flow
+let VIEW='waffle';
+const VIEWS=[['waffle','Every £100'],['tree','Money map'],['flow','Money flow']];
+$('viewSeg').innerHTML=VIEWS.map(([v,l])=>`<button data-v="${v}" aria-pressed="${v===VIEW}">${l}</button>`).join('');
+$('viewSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;VIEW=b.dataset.v;drawSplit(rows())});
+function catList(rs){const m=sum(rs,'cat');return D.meta.cats.map(c=>({c:c.id,label:c.label,stage:c.stage,v:m.get(c.id)||0})).filter(x=>x.v>0)}
+function drawSplit(rs){
+ document.querySelectorAll('#viewSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===VIEW));
+ const box=$('split'),L=catList(rs),total=L.reduce((a,x)=>a+x.v,0);
+ const stg=STAGES.filter(s=>L.some(x=>x.stage===s));
+ $('splitLegend').innerHTML=stg.map(s=>`<button data-f="stage|${esc(s)}"><span class="sw" style="background:${stageCol(s)}"></span>${esc(s)}</button>`).join('');
+ if(!total){box.innerHTML='';return}
+ if(VIEW==='waffle'){
+  const raw=L.map(x=>({...x,u:x.v/total*100}));raw.forEach(x=>x.n=Math.floor(x.u));
+  let left=100-raw.reduce((a,x)=>a+x.n,0);[...raw].sort((a,b)=>(b.u-b.n)-(a.u-a.n)).forEach(x=>{if(left>0){x.n++;left--}});
+  const cells=raw.flatMap(x=>Array(x.n).fill(x));
+  $('splitSub').textContent=`Each square is £1 in every £100, about ${gbp(total/100)} here. Squares run in build order; hover one to see what it bought.`;
+  const tiny=raw.filter(x=>!x.n);
+  box.innerHTML=`<div class="wsplit"><div class="waffle">${cells.map((x,i)=>`<button style="background:${stageCol(x.stage)}" data-f="cat|${x.c}" data-tip="${esc(x.label)}: ${x.n} in every 100 (${gbp(x.v)})" aria-label="${esc(x.label)}"></button>`).join('')}</div>
+  <ol class="wlist">${raw.filter(x=>x.n).sort((a,b)=>b.n-a.n).map(x=>`<li><span class="sw" style="background:${stageCol(x.stage)}"></span><b>${x.n}</b> ${esc(x.label)}</li>`).join('')}${tiny.length?`<li class="mute">Under £1 each: ${tiny.map(x=>esc(x.label)).join(', ')}</li>`:''}</ol></div>`;
+ }else if(VIEW==='tree'){
+  $('splitSub').textContent='Each block is sized by what it cost and coloured by build stage. Click one to see its invoices.';
+  const W=box.clientWidth||800,H=Math.round(Math.min(520,Math.max(360,W*.55)));
+  const rects=squarify([...L].sort((a,b)=>b.v-a.v),0,0,W,H,total);
+  box.innerHTML=`<svg class="tree" viewBox="0 0 ${W} ${H}" style="height:${H}px">${rects.map(r=>{const big=r.w>70&&r.h>36;
+   return `<g data-f="cat|${r.x.c}" data-tip="${esc(r.x.label)}: ${gbp(r.x.v)} (${(r.x.v/total*100).toFixed(1)}%)"><rect x="${r.x0+1}" y="${r.y0+1}" width="${Math.max(0,r.w-2)}" height="${Math.max(0,r.h-2)}" rx="3" fill="${stageCol(r.x.stage)}"/>${big?`<text x="${r.x0+8}" y="${r.y0+20}" class="tl${dk(r.x.stage)}">${esc(fit(r.x.label,r.w))}</text><text x="${r.x0+8}" y="${r.y0+37}" class="tv${dk(r.x.stage)}">${k(r.x.v)}</text>`:''}</g>`}).join('')}</svg>`;
+ }else{
+  $('splitSub').textContent='From the total, into each build stage, then into each trade. Wider ribbons cost more.';
+  const W=box.clientWidth||800,H=W<600?640:560,lab=Math.min(290,W*.42),nw=12,pad=6;
+  const cols=[[{id:'tot',label:'Total',v:total,col:'var(--ink)'}],stg.map(s=>({id:s,label:s,v:L.filter(x=>x.stage===s).reduce((a,x)=>a+x.v,0),col:stageCol(s)})),STAGES.flatMap(s=>L.filter(x=>x.stage===s).sort((a,b)=>b.v-a.v).map(x=>({id:x.c,label:x.label,v:x.v,col:stageCol(s),stage:s})))];
+  const sc=(H-pad*(cols[2].length-1))/total;
+  const xs=[0,(W-lab-nw)*.42,W-lab-nw];
+  cols.forEach((col,ci)=>{const h=col.reduce((a,n)=>a+n.v*sc,0)+pad*(col.length-1);let y=(H-h)/2;col.forEach(n=>{n.x=xs[ci];n.y=y;n.h=Math.max(1,n.v*sc);n.out=n.y;n.in=n.y;y+=n.v*sc+pad})});
+  const rib=(a,b,v,c,t)=>{const h=v*sc,x0=a.x+nw,x1=b.x,y0=a.out,y1=b.in;a.out+=h;b.in+=h;const mx=(x0+x1)/2;
+   return `<path d="M${x0},${y0}C${mx},${y0} ${mx},${y1} ${x1},${y1}V${y1+h}C${mx},${y1+h} ${mx},${y0+h} ${x0},${y0+h}Z" fill="${c}" opacity=".32" class="rib" data-tip="${esc(t)}"/>`};
+  let paths='';
+  for(const s of cols[1])paths+=rib(cols[0][0],s,s.v,s.col,`${s.label}: ${gbp(s.v)} (${(s.v/total*100).toFixed(0)}%)`);
+  for(const c of cols[2])paths+=rib(cols[1].find(s=>s.id===c.stage),c,c.v,c.col,`${c.label}: ${gbp(c.v)}`);
+  const node=(n,f,side)=>`<g data-f="${f}" data-tip="${esc(n.label)}: ${gbp(n.v)}"><rect x="${n.x}" y="${n.y}" width="${nw}" height="${n.h}" rx="2" fill="${n.col}"/>${n.h>=9||side==='mid'?`<text x="${side==='right'?n.x+nw+6:n.x+nw+6}" y="${n.y+n.h/2+4}" class="${side==='mid'?'tl halo':'sl'}">${esc(side==='mid'?fit(n.label,xs[2]-xs[1]-nw-24-7.6*k(n.v).length):fit(n.label,lab-60))} <tspan class="tv2">${k(n.v)}</tspan></text>`:''}</g>`;
+  box.innerHTML=`<svg class="flow" viewBox="0 0 ${W} ${H}" style="height:${H}px">${paths}
+   ${node(cols[0][0],'','left').replace('data-f=""','')}
+   ${cols[1].map(n=>node(n,`stage|${n.id}`,'mid')).join('')}${cols[2].map(n=>node(n,`cat|${n.id}`,'right')).join('')}</svg>`;
+ }
+}
+const dk=s=>[1,2,3,4].includes(STAGES.indexOf(s))?' dk':'';
+const fit=(s,w)=>{const n=Math.max(3,Math.floor(w/7.6));return s.length>n?s.slice(0,n-1)+'…':s};
+function squarify(items,x,y,w,h,total){
+ const out=[];let rest=[...items],area=w*h,scale=area/total;
+ while(rest.length){
+  const side=Math.min(w,h);let row=[],best=Infinity;
+  while(rest.length){const tryRow=[...row,rest[0]];const s=tryRow.reduce((a,v)=>a+v.v*scale,0);
+   const worst=Math.max(...tryRow.map(v=>{const a=v.v*scale;return Math.max(side*side*a/(s*s),(s*s)/(side*side*a))}));
+   if(worst<=best){row=tryRow;best=worst;rest.shift()}else break}
+  const s=row.reduce((a,v)=>a+v.v*scale,0),thick=s/side;let off=0;
+  for(const v of row){const len=v.v*scale/thick;
+   if(w>=h)out.push({x:v,x0:x,y0:y+off,w:thick,h:len});else out.push({x:v,x0:x+off,y0:y,w:len,h:thick});off+=len}
+  if(w>=h){x+=thick;w-=thick}else{y+=thick;h-=thick}
+ }
+ return out;
+}
+
+// ---- heatmap: which trade was paid in which month
+function drawHeat(rs){
+ const months=monthList(rs),box=$('heat');
+ if(!months.length){box.innerHTML='';return}
+ const cats=catList(rs.filter(r=>r.it.date)),cell=new Map();let max=0;
+ for(const r of rs){if(!r.it.date)continue;const key=r.cat+'|'+r.it.date.slice(0,7);const v=(cell.get(key)||0)+r.v;cell.set(key,v)}
+ for(const [key,v] of cell)if(!key.startsWith('land|'))max=Math.max(max,v);
+ const lw=Math.min(230,(box.clientWidth||800)*.4),cw=Math.max(15,((box.clientWidth||800)-lw-8)/months.length),ch=24,W=lw+cw*months.length+4,H=cats.length*ch+30;
+ let g='',lastStage='';
+ cats.forEach((c,ri)=>{const y=ri*ch;
+  if(c.stage!==lastStage&&ri)g+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="1" opacity=".5"/>`;lastStage=c.stage;
+  g+=`<g data-f="cat|${c.c}"><rect x="0" y="${y+2}" width="5" height="${ch-4}" rx="2" fill="${stageCol(c.stage)}"/><text x="11" y="${y+16}" class="sl">${esc(fit(c.label,lw-16))}</text></g>`;
+  months.forEach((m,ci)=>{const v=cell.get(c.c+'|'+m)||0;
+   g+=`<rect x="${lw+ci*cw+1}" y="${y+2}" width="${cw-2}" height="${ch-4}" rx="3" fill="${v?(c.c==='land'?'var(--s3)':shade(v,max)):'var(--line)'}" opacity="${v?1:.35}" ${v?`data-tip="${esc(c.label)}, ${monthName(m)}: ${gbp(v)}"`:''}/>`})});
+ months.forEach((m,ci)=>{if(m.endsWith('-01')||ci===0||m.endsWith('-07'))g+=`<text x="${lw+ci*cw+2}" y="${H-10}" class="sl mute">${monthName(m,{month:'short',year:'2-digit'})}</text>`});
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Spend by trade and month">${g}</svg>`;
+ $('heatLegend').innerHTML=`<span>£0</span><span class="ramp"></span><span>${k(max)} in a month</span><span class="mute">land shown green, off the scale</span>`;
+}
+
+// ---- fun facts
+function drawFacts(rs){
+ const byIt=new Map();for(const r of rs)byIt.set(r.it,(byIt.get(r.it)||0)+r.v);
+ const bills=[...byIt].filter(([it])=>catOf(it)!=='land').sort((a,b)=>b[1]-a[1]);
+ const mon=new Map();for(const r of rs)if(r.it.date&&r.cat!=='land'){const m=r.it.date.slice(0,7);mon.set(m,(mon.get(m)||0)+r.v)}
+ const busy=[...mon].sort((a,b)=>b[1]-a[1])[0];
+ const sup=sum(rs.filter(r=>r.cat!=='land'),'sup');const topSup=[...sup].sort((a,b)=>b[1]-a[1])[0];
+ const dated=rs.filter(r=>r.it.date&&isBuild(r.cat)).map(r=>r.it.date).sort();
+ const days=dated.length?Math.max(1,(new Date(dated.at(-1))-new Date(dated[0]))/864e5):0;
+ const build=rs.filter(r=>isBuild(r.cat)).reduce((a,r)=>a+r.v,0);
+ const small=bills.filter(([,v])=>v>0&&v<100);
+ const facts=[
+  bills[0]&&['Biggest single bill',gbp(bills[0][1]),[bills[0][0].supplier,bills[0][0].desc].filter(Boolean).join(' · ')],
+  busy&&['Busiest month',gbp(busy[1]),monthName(busy[0])],
+  topSup&&['Paid the most',k(topSup[1]),topSup[0]],
+  ['Firms and shops paid',String(sup.size),'excluding the land purchase'],
+  days&&['Building, per day',gbp(build/days),`${Math.round(days/30.4)} months from first to last build invoice`],
+  small.length&&['Bills under £100',String(small.length),`together ${gbp(small.reduce((a,[,v])=>a+v,0))}`],
+ ].filter(Boolean);
+ $('facts').innerHTML=facts.map(([a,b,c])=>`<div class="fact"><span>${esc(a)}</span><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join('');
+}
 
 // ---- flags
 function renderFlags(){
@@ -368,9 +632,42 @@ addEventListener('claude:export',e=>e.detail.setRows('#tbl',items.map(it=>({Date
 $('built').textContent=new Date(D.meta.built+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
 $('sources').innerHTML=D.meta.sources.map(s=>`<li>${esc(s)}</li>`).join('');
 $('area').textContent=D.meta.floorArea;
-const ro=new ResizeObserver(()=>drawTime(rows()));ro.observe($('time'));
+let rw=0;const ro=new ResizeObserver(()=>{drawTime(rows());const w=$('split').clientWidth;if(w!==rw){rw=w;drawSplit(rows());drawHeat(rows())}});ro.observe($('time'));ro.observe($('split'));
 save();render();
 }
+
+// ---- start: data baked in (private page) or fetched after Google sign-in (Vercel)
+(function(){
+ const raw=document.getElementById('data').textContent.trim();
+ if(raw.startsWith('{')){app(JSON.parse(raw));return}
+ const g=id=>document.getElementById(id),msg=g('gateMsg'),btn=g('signin');
+ g('gate').hidden=false;
+ const KEY='applewood.token';
+ async function load(t){
+  msg.textContent='Loading the figures…';
+  const r=await fetch('/api/data',{headers:{Authorization:'Bearer '+t},cache:'no-store'});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){sessionStorage.removeItem(KEY);throw new Error(j.error||'Could not load the figures.')}
+  g('gate').hidden=true;g('signout').hidden=false;
+  g('signout').onclick=()=>{try{google.accounts.oauth2.revoke(t,()=>{})}catch(e){}sessionStorage.removeItem(KEY);location.reload()};
+  app(j);
+ }
+ let saved=null;try{saved=JSON.parse(sessionStorage.getItem(KEY))}catch(e){}
+ if(saved&&saved.exp>Date.now())load(saved.v).catch(e=>msg.textContent=e.message);
+ fetch('/api/config').then(r=>r.json()).then(cfg=>{
+  if(!cfg.googleClientId){msg.textContent='The server has no GOOGLE_CLIENT_ID set.';return}
+  const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
+  sc.onload=()=>{
+   const tc=google.accounts.oauth2.initTokenClient({client_id:cfg.googleClientId,scope:'openid email',
+    callback:r=>{if(r.error){msg.textContent='Sign-in failed: '+r.error;return}
+     const t={v:r.access_token,exp:Date.now()+(r.expires_in-60)*1000};sessionStorage.setItem(KEY,JSON.stringify(t));
+     load(t.v).catch(e=>msg.textContent=e.message)},
+    error_callback:e=>msg.textContent='Sign-in was closed or blocked.'});
+   btn.disabled=false;btn.onclick=()=>tc.requestAccessToken();
+  };
+  document.head.appendChild(sc);
+ }).catch(()=>msg.textContent='Could not reach the server.');
+})();
 </script>
 </body>
 </html>
