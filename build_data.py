@@ -135,13 +135,46 @@ EXTRA = [
     ("2026-06-23", "EWS Power", "12kW in-roof solar PV and 10kWh battery: second invoice", 7625.00, 0, "1370", "X - NON VAT/2026-08-11 EWS", "Same amount as the Aug 2025 'Solar first fix' payment. Check this is a second stage payment, not the same invoice twice.", True),
     ("2026-10-31", "James Cobden", "Rear drainage, patio stone-up, new drains from road", 1545.51, 0, "INV-0067", "X - NON VAT/2026-10-31", "", True),
     ("2026-12-16", "JW Landscaping", "Patio labour, 1-16 Dec 2026", 3175.00, 0, "203", "X - NON VAT/2026-12-17 Jack White Landscaping", "Invoice addressed to Jeremy Spence. Check how much of it is yours.", True),
-    ("2026-09-29", "G A Doble (Civil Engineering)", "Statement: ref 18287 '1 Turner Cottages, Babcary'", 13742.43, 0, "18287", "X - NON VAT/2026-10-15 Doble", "A statement, not an invoice, and the reference names 1 Turner Cottages. Left out of the total until you confirm it is for this house.", False),
+    ("2026-09-29", "G A Doble (Civil Engineering)", "Statement: ref 18287 '1 Turner Cottages, Babcary'", 13742.43, 0, "18287", "X - NON VAT/2026-10-15 Doble", "A statement, not an invoice, for '1 Turner Cottages'. That is Jeremy Spence's address, and other shared-site bills (the Sandpits flue, the s278 legal fees) were sent there too, so this may be your share. Left out until you confirm.", False),
     ("2026-04-16", "Cooks Appliance Centre", "Bora hob, Quooker, Neff fridge and oven, AEG freezer, Samsung dryer, Bosch dishwasher, Caple wine cooler, Quooker scale control", 5945.84, 1189.17, "2/92813 + 2/91919-1", "Z - Invoices/2026-04-15 Appliance centre; 2026-05-11 Aplliance warehouse 2", "Paid by Visa: £1,740 + £5,210.01 + £185.", True),
     ("2025-04-07", "Marks Electrical", "Washing machine and American fridge freezer, installation", 1419.67, 283.93, "CIN-150681", "P - Reciepts/2025-04-07 Fridge washing machine", "Delivered to The Cider Press in April 2025. Untick if these were for the rental, not the house.", True),
     ("2025-08-12", "MKM B.S. (Yeovil) Ltd", "CREDIT NOTE: Kingspan Thermapitch returned to stock", -1655.92, -331.18, "0064/40008891", "Z - Invoices/MKM", "Credit note against 0064/30108652. Not yet netted off the VAT claim.", True),
     ("2025-01-15", "Tim HB Limited", "Structural engineering (VAT on a service, not reclaimable)", 2340.00, 468.00, "Tim HB", "X - NON VAT/2025-01-15 Tim HB Limited (structural)", "", True),
     ("2025-07-16", "Scaffolding (VAT invoice)", "Scaffolding hire (VAT not reclaimable)", 2100.00, 420.00, "", "Z - Invoices/2025-07-16 Scaffolding", "", True),
 ]
+
+# Real dates for tracker rows the tracker left undated, read from the invoices.
+# (supplier as in the tracker, total) -> (date, exact?, where it came from)
+DATE_FIX = {
+    ("J Ellis", 300000.0): ("2024-10-29", True, "SDLT5 effective date"),
+    ("Land registry", 4500.0): ("2024-10-29", True, "SDLT5 effective date"),
+    ("Land registry", 330.0): ("2024-10-29", False, "around completion"),
+    ("Land registry", 906.0): ("2024-10-29", False, "around completion"),
+    ("Mogers Drewett", 7372.2): ("2024-10-29", True, "completion"),
+    ("Mogers Drewett", 960.0): ("2024-10-29", False, "around completion"),
+    ("Mogers Drewett", 112.0): ("2024-10-29", False, "around completion"),
+    ("Chorley", 945.0): ("2024-10-29", False, "around completion"),
+    ("Buildstore", 695.0): ("2024-10-29", False, "around completion"),
+    ("J Ellis", 7145.8): ("2024-10-29", False, "around completion"),
+    ("Pete Jabbo", 614.62): ("2025-05-09", True, "Rose Cottage invoice Norm12"),
+    ("Sanpits", 750.0): ("2025-07-24", True, "Sandpits flue folder"),
+    ("Section 278", 7405.53): ("2025-09-03", True, "Somerset Council invoice 32003330"),
+    ("TRS", 2091.51): ("2025-09-29", True, "TRS invoice 10584"),
+    ("TRS", 400.0): ("2025-10-17", True, "TRS invoice 10757"),
+    ("TRS", 2879.01): ("2025-10-24", True, "TRS invoice 10831"),
+    ("Mogers Drewit", 2233.6): ("2025-10-22", True, "Mogers invoice 138037, a third of £6,700.80"),
+    ("Somerset Council", 833.33): ("2025-10-29", True, "card receipt"),
+    ("Trebble", 20460.0): ("2025-12-08", True, "Trebble Roofing invoice"),
+    ("Rowe", 1340.0): ("2025-12-13", True, "Rowe invoice INV-422, garage render"),
+    ("Rowe plastering", 8320.0): ("2026-02-06", True, "Rowe invoice INV-426"),
+    ("Ash hill", 3900.0): ("2026-02-10", True, "Ashley Hill invoice 827, rear oak porch"),
+    ("Donvan 1st payment", 12000.0): ("2026-02-02", True, "Donovan invoice 1077"),
+    ("Donvan 2nd payment", 6123.09): ("2026-03-25", True, "balance of Donovan invoice 1077"),
+    ("Ash", 4894.16): ("2026-03-31", True, "Ashley Hill invoice 849"),
+    ("WS Insulations Limited", 301.0): ("2026-04-07", True, "WS Insulation invoice INV-22725"),
+}
+
+_FIX = {(k[0].lower(), k[1]): v for k, v in DATE_FIX.items()}
 
 # Tracker rows that duplicate a v9 line or are superseded: skip by (supplier, total).
 TRACKER_SKIP = {
@@ -191,9 +224,14 @@ def load_tracker(path: Path):
         d = r[5]
         if isinstance(d, str):            # "24/0725" typo in the tracker
             d = None
-        approx = d is None and last is not None
-        if approx:
-            d = last                      # tracker rows run in date order
+        fix = _FIX.get((sup.lower(), round(total, 2)))
+        if fix:
+            d = dt.date.fromisoformat(fix[0])
+            approx = not fix[1]
+        else:
+            approx = d is None and last is not None
+            if approx:
+                d = last                  # tracker rows run in date order
         out.append(dict(date=iso(d), approx=approx, supplier=sup.title() if sup.islower() else sup, desc=desc,
                         net=total, vat=0.0, ref=str(r[4] or ""), source="tracker",
                         claim=False, claimStatus="", evidence="",
